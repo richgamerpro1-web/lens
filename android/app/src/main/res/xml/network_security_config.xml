@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cleartext is needed for a self-hosted server on the local network, and this file cannot list
+     IP ranges. ServerUrl.kt enforces the real rule: http only for private addresses. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

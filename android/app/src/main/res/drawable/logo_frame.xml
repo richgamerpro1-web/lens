@@ -1,0 +1,12 @@
+<!-- Viewfinder corners; tinted with the text colour. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:pathData="M6,15 V11 A5,5 0 0 1 11,6 H15 M33,6 H37 A5,5 0 0 1 42,11 V15 M42,33 V37 A5,5 0 0 1 37,42 H33 M15,42 H11 A5,5 0 0 1 6,37 V33"
+        android:strokeColor="#FF000000"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.5" />
+</vector>

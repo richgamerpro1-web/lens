@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Social Lens AI</string>
+    <string name="share_label">Social Lens AI</string>
+
+    <string name="tab_home">Beranda</string>
+    <string name="tab_collection">Koleksi</string>
+    <string name="tab_history">Riwayat</string>
+    <string name="tab_favorites">Favorit</string>
+
+    <string name="action_back">Kembali</string>
+    <string name="action_cancel">Batal</string>
+    <string name="action_close">Tutup</string>
+    <string name="action_delete">Hapus</string>
+    <string name="action_retry">Coba lagi</string>
+    <string name="action_open_source">Buka sumber</string>
+    <string name="action_export_csv">Ekspor CSV</string>
+    <string name="action_remove_image">Hapus gambar terpilih</string>
+    <string name="action_add_favorite">Simpan ke favorit</string>
+    <string name="action_remove_favorite">Hapus dari favorit</string>
+    <string name="action_view_all">Lihat semua</string>
+
+    <string name="home_headline">Temukan gambar yang sama dan serupa</string>
+    <string name="home_query_label">Cari kata kunci</string>
+    <string name="home_query_placeholder">kartu kucing, atau tautan</string>
+    <string name="home_query_help">Isi kata kunci untuk mencari langsung di %1$s.</string>
+    <string name="home_query_help_ai">Boleh kosong: AI akan mengenali gambar dan memilih kata kuncinya.</string>
+    <string name="home_query_clear">Kosongkan pencarian</string>
+    <string name="home_link_placeholder">https://bsky.app/profile/…</string>
+    <string name="home_link_invalid">Bukan tautan Threads, X, TikTok, Bluesky, atau mastodon.social</string>
+    <string name="home_upload">Upload Image</string>
+    <string name="home_camera">Camera</string>
+    <string name="home_search">Search</string>
+    <string name="home_searching">Mencari…</string>
+    <string name="home_searching_live">Mencari, ±10 detik…</string>
+    <string name="home_preview_empty">Pratinjau gambar muncul di sini</string>
+    <string name="home_preview">Pratinjau gambar yang akan dicari</string>
+    <string name="home_recent">Pencarian terbaru</string>
+    <string name="home_recent_empty">Belum ada pencarian yang disimpan.</string>
+    <string name="home_stat_images">Gambar di koleksi</string>
+    <string name="home_stat_matches">Gambar ditemukan</string>
+    <string name="home_stat_searches">Pencarian</string>
+    <string name="home_connect_title">Hubungkan server dulu</string>
+    <string name="home_connect_text">Pencarian berjalan di server Social Lens AI milik Anda. Masukkan alamatnya untuk mulai.</string>
+    <string name="home_connect_action">Buka pengaturan</string>
+
+    <string name="consent_title">Kirim pencarian ke server?</string>
+    <string name="consent_text">Gambar dan teks dikirim ke %1$s untuk dicocokkan, tanpa lokasi dan data kamera. Gambar tidak disimpan. Teksnya diteruskan ke media sosial atau penyedia data pilihan pemilik server.</string>
+    <string name="consent_accept">Setuju dan cari</string>
+    <string name="consent_ai">Bantuan AI: jika kata kunci kosong, salinan kecil gambar juga dikirim ke AI pihak ketiga (%1$s). Layanan gratis dapat memakainya untuk melatih AI, jadi jangan pakai untuk foto pribadi.</string>
+    <string name="consent_with_ai">Pakai AI</string>
+    <string name="consent_without_ai">Tanpa AI</string>
+
+    <string name="results_title">Hasil pencarian</string>
+    <string name="results_count">%1$d hasil</string>
+    <string name="filter_all">All</string>
+    <string name="filter_exact">Exact Match</string>
+    <string name="filter_similar">Similar Match</string>
+    <string name="filter_topic">Sesuai Kata Kunci</string>
+    <string name="filter_with_count">%1$s (%2$d)</string>
+    <string name="sort_label">Urutkan</string>
+    <string name="sort_most_similar">Paling mirip</string>
+    <string name="sort_least_similar">Paling tidak mirip</string>
+    <string name="sort_newest">Terbaru</string>
+    <string name="score_percent">%1$s mirip</string>
+    <string name="score_note">Persentase adalah kemiripan visual, bukan probabilitas kebenaran.</string>
+    <string name="indexed_on">Diindeks %1$s</string>
+    <string name="results_empty_title">Tidak ada yang cocok</string>
+    <string name="results_empty_text">Coba kata kunci lain, tambahkan gambar ke koleksi, atau turunkan ambang kemiripan di pengaturan.</string>
+    <string name="results_filter_empty_text">Tidak ada hasil untuk filter ini.</string>
+    <string name="notice_add_keywords">Hanya koleksi Anda yang dicari. Tambahkan kata kunci untuk mencari langsung di %1$s.</string>
+    <string name="notice_ai">AI mencari “%1$s”</string>
+    <string name="notice_broadened">%1$s diperluas ke: %2$s</string>
+    <string name="notice_not_searched">Tidak ada pencarian gratis: %1$s</string>
+    <string name="notice_live">Ditemukan langsung: %1$s</string>
+    <string name="platform_notice_detail">Detail</string>
+    <string name="platform_dialog_title">Status platform</string>
+    <string name="results_expired_title">Hasil sudah tidak tersedia</string>
+    <string name="results_expired_text">Server tidak lagi menyimpan hasil ini. Lakukan pencarian ulang.</string>
+
+    <string name="collection_empty_title">Koleksi masih kosong</string>
+    <string name="collection_empty_text">Simpan gambar beserta tautan postingannya, agar pencarian berikutnya bisa menemukannya.</string>
+    <string name="collection_add">Tambah gambar</string>
+    <string name="collection_delete_title">Hapus gambar ini?</string>
+    <string name="collection_delete_text">Gambar, sidik visual, dan hasil pencarian yang memuatnya dihapus permanen dari server.</string>
+    <string name="collection_deleted">Gambar dihapus dari server</string>
+
+    <string name="add_title">Tambah ke koleksi</string>
+    <string name="add_link_label">Tautan postingan</string>
+    <string name="add_caption_label">Keterangan (opsional)</string>
+    <string name="add_consent">Saya setuju gambar ini disimpan di server %1$s dan berhak menggunakannya.</string>
+    <string name="add_submit">Simpan ke koleksi</string>
+    <string name="add_submitting">Menyimpan…</string>
+    <string name="add_image_needed">Impor otomatis dari %1$s belum tersedia di server ini. Pilih gambarnya secara manual.</string>
+    <string name="add_image_optional">Gambar opsional: server dapat mengimpornya lewat API resmi %1$s.</string>
+    <string name="add_done">Tersimpan di koleksi</string>
+    <string name="add_duplicate">Gambar ini sudah ada di koleksi</string>
+
+    <string name="history_empty_title">Belum ada riwayat</string>
+    <string name="history_empty_text">Pencarian Anda akan muncul di sini.</string>
+    <string name="history_off_text">Penyimpanan riwayat sedang dimatikan di pengaturan.</string>
+    <string name="history_clear">Hapus semua riwayat</string>
+    <string name="history_clear_title">Hapus semua riwayat?</string>
+    <string name="history_clear_text">Riwayat dan pratinjau di ponsel ini serta catatannya di server akan dihapus.</string>
+    <string name="history_counts">%1$d sama · %2$d serupa · %3$d sesuai kata kunci</string>
+    <string name="history_delete_pending">Riwayat dihapus dari ponsel. Salinan di server dihapus saat server terhubung lagi.</string>
+    <string name="history_by_image">Pencarian gambar</string>
+
+    <string name="favorites_empty_title">Belum ada favorit</string>
+    <string name="favorites_empty_text">Ketuk ikon hati pada hasil pencarian untuk menyimpannya di sini.</string>
+
+    <string name="settings_title">Pengaturan</string>
+    <string name="settings_server">Server</string>
+    <string name="settings_server_label">Alamat server</string>
+    <string name="settings_server_placeholder">192.168.1.10:8000</string>
+    <string name="settings_key_label">Kunci API server (jika ada)</string>
+    <string name="settings_connect">Simpan dan uji koneksi</string>
+    <string name="settings_connecting">Menguji…</string>
+    <string name="settings_connected">Terhubung ke server versi %1$s</string>
+    <string name="settings_url_invalid">Alamat tidak valid. Contoh: 192.168.1.10:8000 atau https://lens.contoh.id</string>
+    <string name="settings_url_insecure">Server di internet harus memakai https. http hanya untuk jaringan lokal.</string>
+    <string name="settings_matching">Pencocokan</string>
+    <string name="settings_similar">Ambang Similar Match: %1$d%%</string>
+    <string name="settings_similar_help">Lebih tinggi berarti hasil lebih sedikit tetapi lebih mirip.</string>
+    <string name="settings_exact">Toleransi Exact Match: %1$d dari 16</string>
+    <string name="settings_exact_help">Jumlah bit sidik visual yang boleh berbeda. Lebih tinggi menerima lebih banyak perubahan.</string>
+    <string name="settings_reset">Kembalikan ke bawaan</string>
+    <string name="settings_theme">Tampilan</string>
+    <string name="theme_system">Sistem</string>
+    <string name="theme_light">Terang</string>
+    <string name="theme_dark">Gelap</string>
+    <string name="settings_privacy">Privasi</string>
+    <string name="settings_save_history">Simpan riwayat pencarian</string>
+    <string name="settings_save_history_help">Menyimpan pratinjau kecil di ponsel dan hasil pencarian di server.</string>
+    <string name="settings_ai">Bantuan AI</string>
+    <string name="settings_ai_help">AI pihak ketiga melihat salinan kecil gambar untuk memilih kata kunci. Hanya saat kata kunci kosong.</string>
+    <string name="settings_revoke">Cabut izin pengiriman gambar</string>
+    <string name="settings_revoked">Izin dicabut. Aplikasi akan bertanya lagi sebelum mengirim.</string>
+    <string name="settings_platforms">Platform</string>
+    <string name="settings_version">Social Lens AI %1$s</string>
+
+    <string name="error_not_configured">Server belum diatur.</string>
+    <string name="error_unreachable">Server tidak dapat dihubungi. Periksa alamat, jaringan, dan apakah server menyala.</string>
+    <string name="error_unexpected">Alamat ini tidak menjawab sebagai server Social Lens AI.</string>
+    <string name="error_image">Gambar tidak dapat dibaca atau formatnya tidak didukung.</string>
+    <string name="error_storage">Berkas tidak dapat disimpan.</string>
+    <string name="error_title">Terjadi masalah</string>
+    <string name="error_no_camera">Aplikasi kamera tidak ditemukan.</string>
+    <string name="error_no_browser">Tidak ada aplikasi untuk membuka tautan ini.</string>
+    <string name="error_no_file_app">Tidak ada aplikasi untuk menyimpan berkas.</string>
+    <string name="export_done">CSV tersimpan</string>
+</resources>
