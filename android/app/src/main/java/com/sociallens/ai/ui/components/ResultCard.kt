@@ -47,8 +47,10 @@ fun ImageCard(
     cornerAction: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
+    // A tap anywhere on the card leads to the post, not just one on the button.
     Card(
-        modifier.testTag("image_card"),
+        onClick = { context.openSource(sourceUrl) },
+        modifier = modifier.testTag("image_card"),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainer,
         ),

@@ -150,7 +150,7 @@ class AppUiTest {
     @Test
     fun `keywords search the platforms live, together with an image`() {
         server.live = """[{"platform":"threads","available":true,"found":15,"error":null},
-            {"platform":"x","available":true,"found":0,"error":"Saldo Monid di server habis."},
+            {"platform":"x","available":true,"found":0,"error":"Kuota gratis pencarian tercapai."},
             {"platform":"tiktok","available":false,"found":0,"error":null},
             {"platform":"bluesky","available":true,"found":30,"error":null}]"""
         giveConsent()
@@ -169,8 +169,8 @@ class AppUiTest {
         waitFor(hasTestTag("preview"))
         compose.onNodeWithTag("search_button").performScrollTo().performClick()
         waitForText("Ditemukan langsung: Threads 15 · Bluesky 30")
-        waitForText("Tidak ada pencarian gratis: TikTok")
-        waitForText("X: Saldo Monid di server habis.")
+        waitForText("Belum aktif di server: TikTok")
+        waitForText("X: Kuota gratis pencarian tercapai.")
         screenshot("live")
         val body = server.requested("POST", "/search").single().body!!.utf8()
         assertTrue("kartu kucing" in body && "image/jpeg" in body && "post_url" !in body)
@@ -279,6 +279,11 @@ class AppUiTest {
         compose.onNodeWithText("Buka sumber").performScrollTo().performClick()
         val opened = shadowOf(app).nextStartedActivity
         assertEquals("https://x.com/a/status/0", opened.dataString)
+        compose.onNodeWithText("@pengguna_0", substring = true).performClick()
+        assertEquals(
+            "the card itself leads to the post too",
+            "https://x.com/a/status/0", shadowOf(app).nextStartedActivity?.dataString,
+        )
 
         compose.onNodeWithContentDescription("Kembali").performClick()
         compose.onNodeWithText("Favorit").performClick()

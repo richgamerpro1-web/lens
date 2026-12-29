@@ -1,4 +1,4 @@
-"""The optional paid search. Monid and the media hosts are simulated with the structure of real answers
+"""Free search through a third party. Monid and the media hosts are simulated with the structure of real answers
 recorded in December 2026; names, ids and texts are made up."""
 
 import json
@@ -28,51 +28,53 @@ PICTURES = {
 }
 
 
-def tiktok_item(number, *pictures, carousel=False):
-    cover = [f"{CDN['tiktok']}{pictures[0]}.heic?a=1", f"{CDN['tiktok']}{pictures[0]}.jpeg?a=1"]
-    return {
-        "id": str(number),
-        "desc": f"video {number}",
-        "video": {"cover": {"url_list": cover}},
-        "images": [f"{CDN['tiktok']}{p}.webp?a=1" for p in pictures] if carousel else None,
-        "create_time": "2026-12-24T01:03:55.000Z",
-        "url": f"https://www.tiktok.com/@orang/{'photo' if carousel else 'video'}/{number}",
-    }
+def provider_item(url, name, text):
+    return {"id": url.rsplit("/", 1)[1], "url": url, "text": text, "likes": 1,
+            "author": {"handle": "orang", "displayName": "Orang"},
+            "postedAt": "2026-12-24T01:03:55.000Z", "thumbnailUrl": name}
 
 
-def threads_item(code, *pictures):
-    def media(picture):
-        widths = (1080, 640, 240)
-        return {"image_versions2": {"candidates": [
-            {"width": w, "url": f"{CDN['threads']}{picture}.jpg?w={w}"} for w in widths]}}
-
-    base = {"code": code, "user": {"username": "orang"}, "caption": {"text": f"utas {code}"},
-            "taken_at": 1795231771, "carousel_media": None}
-    if not pictures:
-        return base | {"image_versions2": {"candidates": []}, "caption": None}
-    if len(pictures) == 1:
-        return base | media(pictures[0])
-    return base | {"carousel_media": [media(p) for p in pictures]}
+def tiktok_item(number, picture):
+    return provider_item(f"https://www.tiktok.com/@orang/video/{number}",
+                         f"{CDN['tiktok']}{picture}.jpeg?x-expires=1", f"video {number}")
 
 
-def x_item(number, *pictures):
-    return {"id": str(number), "url": f"https://x.com/orang/status/{number}",
-            "text": f"cuitan {number}", "createdUtc": 1798506679,
-            "media": [{"url": f"{CDN['x']}{p}.jpg", "type": "photo"} for p in pictures]}
+def x_item(number, picture):
+    return provider_item(f"https://x.com/orang/status/{number}",
+                         picture and f"{CDN['x']}{picture}.jpg", f"cuitan {number}")
+
+
+def threads_page(code, *pictures, reply=None):
+    """The images of a post's page: the author's profile, the post, then other people's replies."""
+    links = [f"{CDN['threads']}v/t51.2885-19/profil_n.jpg?stp=dst-jpg_s150x150"]
+    for name in pictures:
+        links += [f"{CDN['threads']}v/t51.82787-15/{name}.jpg?stp={size}"
+                  for size in ("e35", "p1080x1080", "p640x640", "p240x240")]
+    if reply:
+        links += [f"{CDN['threads']}v/t51.2885-19/orang_lain_n.jpg?stp=dst-jpg_s150x150",
+                  f"{CDN['threads']}v/t51.82787-15/{reply}.jpg?stp=e35"]
+    return {"url": f"https://www.threads.com/@orang/post/{code}", "description": f"utas {code}",
+            "published_date": "2026-12-26T06:45:39.000Z", "image_links": links}
 
 
 class FakeMonid:
     def __init__(self):
         self.runs = []
+        self.cost = 0
         self.free = []
         self.media = []
         self.answers = {
-            "/tiktok/search-top": {"items": [
+            "/free/tiktok/search": {"videos": [
                 tiktok_item(6718335390845095173, "kopi"),
-                tiktok_item(6718335390845095174, "roket", "kucing", carousel=True)]},
-            "/threads/search": {"posts": [
-                threads_item("AAAAA"), {"rusak": True}, threads_item("BBBBB", "kopi", "mirip")]},
-            "/twitter.search": {"items": [x_item(21, "roket")]},
+                tiktok_item(6718335390845095174, "kucing")]},
+            "/free/x/search": {"posts": [x_item(21, "roket"), x_item(22, None), {"rusak": True}]},
+            "/free/search": {"results": [
+                {"url": "https://threads.com/@orang/post/DhZvXvtjolk/judul-panjang?hl=en"},
+                {"url": "https://www.threads.com/@orang/post/DhIjAygCn2l"},
+                {"url": "https://threads.com/@orang"}, {"url": None}]},
+            "/free/fetch": {"results": [
+                threads_page("DhZvXvtjolk", "kopi", "mirip", reply="roket"),
+                threads_page("DhIjAygCn2l", reply="kucing")]},
         }
         self.failures = {}
 
@@ -94,24 +96,24 @@ class FakeMonid:
             endpoint = body["endpoint"]
             if failure := self.failures.get(endpoint):
                 return failure
-            if endpoint == "/threads/search":
+            if endpoint == "/free/search":
                 run_id = endpoint.replace("/", "_")
                 return httpx.Response(202, json={"runId": run_id, "status": "RUNNING"})
             return self.run(endpoint)
         if host == "sfs.monid.ai":
             assert "authorization" not in request.headers
-            return httpx.Response(200, json=self.answers["/tiktok/search-top"])
+            return httpx.Response(200, json=self.answers["/free/tiktok/search"])
         self.media.append(str(request.url))
-        assert ".heic" not in path
         name = path.rsplit("/", 1)[1].split(".")[0]
         return httpx.Response(200, content=PICTURES[name]())
 
     def run(self, endpoint):
         data = self.answers[endpoint]
-        if endpoint == "/tiktok/search-top":  # Large answers arrive as a link.
+        if endpoint == "/free/tiktok/search":  # Large answers arrive as a link.
             data = {"download_link": "https://sfs.monid.ai/x", "content_type": "application/json"}
         return httpx.Response(200, json={
-            "runId": "1", "status": "COMPLETED", "outcome": "SUCCEEDED", "output": {"data": data}})
+            "runId": "1", "status": "COMPLETED", "outcome": "SUCCEEDED",
+            "cost": {"value": self.cost, "currency": "USD"}, "output": {"data": data}})
 
 
 @pytest.fixture
@@ -133,9 +135,9 @@ def test_image_and_keywords_rank_live_posts_by_similarity(live, monid):
     body = search(live, encode(photo("chelsea")), keywords=" kucing ").json()
     found = [(i["match_type"], i["image"]["source_url"]) for i in body["items"]]
     assert found[:2] == [
-        # The matching picture is the second one of a carousel.
-        ("exact", "https://www.tiktok.com/@orang/photo/6718335390845095174"),
-        ("similar", "https://www.threads.com/@orang/post/BBBBB"),
+        ("exact", "https://www.tiktok.com/@orang/video/6718335390845095174"),
+        # The matching picture is the second one of the post.
+        ("similar", "https://www.threads.com/@orang/post/DhZvXvtjolk"),
     ]
     assert {kind for kind, _ in found[2:]} == {"topic"}
     assert body["counts"] == {
@@ -145,19 +147,31 @@ def test_image_and_keywords_rank_live_posts_by_similarity(live, monid):
         "threads": 1, "x": 1, "tiktok": 2, "bluesky": 0, "mastodon": 0}
     assert all(entry["available"] and entry["error"] is None for entry in body["live"])
     first = body["items"][0]["image"]
-    assert first["origin"] == "live_search" and first["posted_at"] == "2026-12-24T01:03:55.000Z"
+    assert first["origin"] == "live_search" and first["author"] == "orang"
+    assert first["posted_at"] == "2026-12-24T01:03:55.000Z"
 
 
-def test_only_the_keywords_leave_the_server(live, monid):
+def test_only_the_keywords_leave_the_server_and_only_free_endpoints_are_used(live, monid):
     search(live, encode(photo("chelsea")), keywords="kucing")
-    sent = [run["input"] for run in monid.runs]
-    assert sorted(str(i.get("queryParams") or i.get("body")) for i in sent) == [
-        "{'query': 'kucing', 'queryType': 'Photos', 'pages': 1, 'max_cost_usd': 0.003}",
-        "{'query': 'kucing', 'trim': True}",
-        "{'query': 'kucing'}"]
+    assert all(run["endpoint"].startswith("/free/") for run in monid.runs)
+    sent = sorted(str(run["input"]) for run in monid.runs if run["endpoint"] != "/free/fetch")
+    assert sent == [
+        "{'body': {'query': 'kucing', 'limit': 10}}",
+        "{'body': {'query': 'kucing', 'limit': 20}}",
+        "{'queryParams': {'query': 'site:threads.com \"/post/\" kucing', 'language': 'id'}}",
+        "{'queryParams': {'query': 'site:threads.com kucing photo', 'language': 'id'}}"]
 
 
-def test_an_image_without_keywords_makes_no_paid_call(live, monid):
+def test_pictures_in_replies_are_not_taken_for_the_post(live, monid):
+    body = live.post("/search", data={"keywords": "kucing"}).json()
+    urls = [i["image"]["source_url"] for i in body["items"] if i["image"]["platform"] == "threads"]
+    assert urls == ["https://www.threads.com/@orang/post/DhZvXvtjolk"]
+    fetched = [url for url in monid.media if "/t51." in url]
+    assert fetched and all("640x640" in url for url in fetched)
+    assert not any("roket" in url or "-19/" in url for url in fetched)
+
+
+def test_an_image_without_keywords_searches_nothing_outside(live, monid):
     body = search(live, encode(photo("chelsea"))).json()
     assert monid.runs == [] and body["live"] == []
 
@@ -169,34 +183,49 @@ def test_keywords_without_an_image_have_no_score(live):
     assert all(i["score"] is None and i["score_kind"] is None for i in body["items"])
 
 
-def test_a_phrase_without_results_is_broadened_to_its_words(live, monid):
-    everything = monid.answers["/threads/search"]
+def not_found(status):
+    return httpx.Response(200, json={
+        "runId": "1", "status": "COMPLETED", "outcome": "FAILED",
+        "providerResponse": {"httpStatus": status}})
+
+
+def only(client, platform):
+    adapters = client.app.state.service.platforms
+    adapters.adapters = {platform: adapters.adapters[platform]}
+
+
+def test_a_phrase_without_results_falls_back_to_its_words(live, monid):
+    only(live, "x")
     asked = []
 
-    def answer(endpoint, original=monid.run):
-        asked.append(monid.runs[-1]["input"].get("queryParams", {}).get("query"))
-        monid.answers["/threads/search"] = (
-            everything if asked[-1] == "kucing" else {"success": True}
-        )
-        return original(endpoint)
+    class Failures(dict):
+        def get(self, endpoint):
+            asked.append(monid.runs[-1]["input"]["body"]["query"])
+            return None if asked[-1] == "kucing" else not_found(404)
 
-    monid.run = answer
-    service = live.app.state.service
-    service.platforms.adapters = {"threads": service.platforms.adapters["threads"]}
+    monid.failures = Failures()
     body = search(live, encode(photo("chelsea")), keywords="kartu kucing").json()
     assert asked == ["kartu kucing", "kartu", "kucing"]
-    assert body["live"] == [{"platform": "threads", "available": True, "found": 1, "error": None,
-                             "broadened_to": "kartu, kucing"}]
+    assert body["live"] == [{"platform": "x", "available": True, "found": 1, "error": None,
+                             "broadened_to": "kucing"}]
 
 
-def test_one_failing_platform_does_not_hide_the_others(live, monid):
-    monid.failures["/twitter.search"] = httpx.Response(402, json={})
-    monid.answers["/threads/search"] = {"posts": None}
+def test_a_slow_provider_is_not_asked_again(live, monid, monkeypatch):
+    only(live, "x")
+    monkeypatch.setattr("app.service.PROVIDER_SECONDS", -1)
+    monid.failures["/free/x/search"] = not_found(404)
+    body = live.post("/search", data={"keywords": "kartu kucing"}).json()
+    assert len(monid.runs) == 1
+    assert (body["live"][0]["found"], body["live"][0]["error"]) == (0, None)
+
+
+@pytest.mark.parametrize("answer", [not_found(429), httpx.Response(429, json={})])
+def test_a_used_up_quota_is_reported_and_does_not_hide_the_others(live, monid, answer):
+    monid.failures["/free/x/search"] = answer
     body = search(live, encode(photo("chelsea")), keywords="kucing").json()
     status = {entry["platform"]: entry for entry in body["live"]}
-    assert "Saldo Monid" in status["x"]["error"]
-    assert (status["threads"]["found"], status["threads"]["error"]) == (0, None)
-    assert body["counts"]["tiktok"] == 2
+    assert "Kuota gratis" in status["x"]["error"]
+    assert body["counts"]["tiktok"] == 2 and body["counts"]["threads"] == 1
 
 
 @pytest.mark.parametrize("answer", [
@@ -213,21 +242,20 @@ def test_provider_problems_become_a_clear_message(live, monid, answer):
     assert "kunci-monid" not in response.text
 
 
-def test_with_a_key_the_status_names_the_paid_third_party(live):
+def test_everything_stops_when_an_endpoint_starts_to_charge(live, monid):
+    only(live, "x")
+    monid.cost = 0.002
+    assert live.post("/search", data={"keywords": "kucing"}).json()["live"][0]["found"] == 1
+    body = live.post("/search", data={"keywords": "kucing"}).json()
+    assert "tidak lagi gratis" in body["live"][0]["error"]
+    assert len(monid.runs) == 1
+
+
+def test_with_a_key_the_status_names_the_third_party(live):
     assert len(live.get("/health").json()["live_platforms"]) == 5
     for status in live.get("/platforms").json()[:3]:
         assert status["automatic_search_available"] is True
-        assert "pihak ketiga yang berbayar" in status["automatic_search_message"]
-
-
-def test_daily_limit_protects_the_balance(make_client, monid):
-    client = make_client(monid, live_daily_limit=1, **KEY)
-    client.post("/search", data={"keywords": "kucing"})
-    client.delete("/history")  # Deleting history must not reset the limit.
-    body = client.post("/search", data={"keywords": "kucing"}).json()
-    assert len(monid.runs) == 3
-    assert all("Batas" in entry["error"] for entry in body["live"][:3])
-    assert all(entry["error"] is None for entry in body["live"][3:]), "free search goes on"
+        assert "pihak ketiga (Monid), bukan API resminya" in status["automatic_search_message"]
 
 
 def test_a_broken_image_costs_nothing(live, monid):

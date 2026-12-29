@@ -54,7 +54,7 @@ class ApiKeyInterceptor(private val settings: StateFlow<AppSettings>) : Intercep
 fun createHttpClient(settings: StateFlow<AppSettings>): OkHttpClient = OkHttpClient.Builder()
     .addInterceptor(ApiKeyInterceptor(settings))
     .connectTimeout(10, TimeUnit.SECONDS)
-    .readTimeout(120, TimeUnit.SECONDS) // A live search waits for three platforms.
+    .readTimeout(180, TimeUnit.SECONDS) // A live search waits for the slowest platform.
     .writeTimeout(60, TimeUnit.SECONDS)
     // A redirect must not send an image or the key to another address, or from https to http.
     .followRedirects(false)

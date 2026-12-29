@@ -5,9 +5,10 @@ https://developers.tiktok.com/doc/tiktok-api-v2-video-query
 """
 
 import re
+from collections.abc import Callable
 from datetime import UTC, datetime
 
-from .base import LiveCall, PlatformAdapter, PostRef, RemoteImage
+from .base import LiveCall, LivePost, PlatformAdapter, PostRef, RemoteImage
 
 
 class TikTokAdapter(PlatformAdapter):
@@ -54,13 +55,7 @@ class TikTokAdapter(PlatformAdapter):
             if video.get("cover_image_url")
         ]
 
-    def live_call(self, keywords: str) -> LiveCall:
-        query = {"query": keywords, "trim": True}
-        return LiveCall("scrapecreators", "/tiktok/search-top", query=query)
-
-    def _live_post(self, item: dict):
-        covers = ((item.get("video") or {}).get("cover") or {}).get("url_list") or []
-        # Every rendition shows the same cover; HEIC cannot be decoded here.
-        covers = [url for url in covers if ".heic" not in url][:1]
-        posted_at = datetime.fromisoformat(item["create_time"])
-        return item["url"], item.get("images") or covers, item.get("desc"), posted_at
+    def search_through(self, run: Callable[[LiveCall], dict], keywords: str) -> list[LivePost]:
+        body = {"query": keywords, "limit": 20}  # 20 is the provider's maximum.
+        answer = run(LiveCall("sft", "/free/tiktok/search", body=body))
+        return self._read_posts(answer.get("videos"), self._provider_post)

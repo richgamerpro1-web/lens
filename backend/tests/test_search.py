@@ -55,7 +55,7 @@ def test_empty_index_reports_status_instead_of_fake_results(client):
     assert len(body["platforms"]) == 5
     for status in body["platforms"][:3]:
         assert status["automatic_search_available"] is False
-        assert "belum tersedia" in status["automatic_search_message"]
+        assert "belum aktif" in status["automatic_search_message"]
     assert "bukan probabilitas" in body["score_note"]
 
 

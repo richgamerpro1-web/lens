@@ -50,7 +50,7 @@ class LivePost:
 
 @dataclass(frozen=True)
 class LiveCall:
-    """One call to a data provider behind Monid."""
+    """One call to a free data provider behind Monid."""
 
     provider: str
     endpoint: str
@@ -139,19 +139,18 @@ class PlatformAdapter(ABC):
     @abstractmethod
     def _fetch_images(self, ref: PostRef) -> list[RemoteImage]: ...
 
-    # Only for platforms without a free search: the paid provider that can be used instead.
-
-    def live_call(self, keywords: str) -> LiveCall:
+    def search_through(self, run: Callable[[LiveCall], dict], keywords: str) -> list[LivePost]:
+        """For platforms without a free search of their own: ask a free data provider."""
         raise NotImplementedError
 
-    def _live_post(self, item: dict) -> _Found:
-        raise NotImplementedError
-
-    # Key of the list of posts in the provider's answer.
-    live_items_key = "items"
-
-    def parse_live(self, answer: dict) -> list[LivePost]:
-        return self._read_posts(answer.get(self.live_items_key), self._live_post)
+    def _provider_post(self, item: dict) -> _Found:
+        """One post in an answer of the provider "Simple Free Tools"."""
+        return (
+            item["url"],
+            [item.get("thumbnailUrl")],
+            item.get("text"),
+            datetime.fromisoformat(item["postedAt"]),
+        )
 
     def _read_posts(
         self, items: list[dict] | None, read: Callable[[dict], _Found | None]

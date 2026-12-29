@@ -80,7 +80,9 @@ def test_rejects_other_links(link):
         ("https://www.tiktok.com/@scout2015/video/6718335390845095173", "scout2015",
          "2019-07-27T13:32:33"),
         ("https://vt.tiktok.com/ZSabc123/", None, None),
-        ("https://www.threads.com/@zuck/post/CuXFPIeLLod", "zuck", None),
+        # The time shown on the page of this post was 19:25:10.
+        ("https://www.threads.com/@dyhan81/post/DcbzuLaDzK6", "dyhan81", "2026-08-24T19:25:10"),
+        ("https://www.threads.com/t/DhZvX", None, None),
     ],
 )
 def test_a_link_tells_who_posted_and_sometimes_when(link, author, posted_at):

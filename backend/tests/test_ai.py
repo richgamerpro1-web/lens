@@ -55,7 +55,8 @@ def test_ai_keywords_start_a_live_search(client, outside):
         "keywords_en": "tabby cat",
         "error": None,
     }
-    assert {str(r["input"]).count("kucing belang") for r in outside.runs} == {1}
+    assert {str(r["input"]).count("kucing belang")
+            for r in outside.runs if r["endpoint"] != "/free/fetch"} == {1}
     assert body["counts"]["exact"] == 1
     assert len(outside.asked) == 1
     again = client.get(f"/search/{body['search_id']}").json()

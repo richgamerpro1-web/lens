@@ -55,11 +55,6 @@ CREATE TABLE IF NOT EXISTS search_results (
     PRIMARY KEY (search_id, image_id)
 ) WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS results_by_image ON search_results (image_id);
-
-CREATE TABLE IF NOT EXISTS live_usage (
-    day       TEXT PRIMARY KEY,
-    searches  INTEGER NOT NULL
-);
 """
 
 

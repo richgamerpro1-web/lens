@@ -36,9 +36,8 @@ class Settings:
     threads_access_token: str | None = field(default=None, repr=False)
     tiktok_access_token: str | None = field(default=None, repr=False)
 
-    # Optional paid provider for platforms without a free search. Never used without this key.
+    # Free account key for searching platforms that have no free search API of their own.
     monid_api_key: str | None = field(default=None, repr=False)
-    live_daily_limit: int = 50
 
     # Vision AIs that suggest keywords. Used only for searches that ask for it (ai_assist).
     ai_providers: tuple[AiProvider, ...] = ()
@@ -63,8 +62,5 @@ class Settings:
             threads_access_token=_secret("THREADS_ACCESS_TOKEN"),
             tiktok_access_token=_secret("TIKTOK_ACCESS_TOKEN"),
             monid_api_key=_secret("MONID_API_KEY"),
-            live_daily_limit=int(
-                env.get("SOCIAL_LENS_LIVE_DAILY_LIMIT") or cls.live_daily_limit
-            ),
             ai_providers=providers_from_env(env),
         )

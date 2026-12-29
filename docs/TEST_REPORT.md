@@ -6,8 +6,8 @@
 
 | Pengujian | Hasil |
 | --- | --- |
-| Backend, Qdrant tertanam (pytest, model CLIP asli) | 146 lulus, 0 gagal |
-| Backend, server Qdrant 1.21 | 146 lulus, 0 gagal |
+| Backend, Qdrant tertanam (pytest, model CLIP asli) | 150 lulus, 0 gagal |
+| Backend, server Qdrant 1.21 | 146 lulus, 0 gagal (versi sebelum pencarian gratis Threads, X, dan TikTok) |
 | Android, tes unit dan UI (Robolectric, layar 320×480 dp) | 38 lulus, 0 gagal |
 | Build APK debug | Berhasil |
 
@@ -15,17 +15,33 @@ Setelah semua tes Android selesai, log mencetak satu baris `Exception in thread 
 
 ## Pencarian langsung yang sungguhan
 
-Hanya sumber gratis, tanpa kunci apa pun:
+Satu foto kucing tanpa kata kunci, dengan Bantuan AI dan `MONID_API_KEY`. AI (OVHcloud) memilih "kucing tabby / tabby cat". Selesai dalam 33 detik, biaya US$0:
+
+| Platform | Hasil |
+| --- | --- |
+| Threads | 3 |
+| X | 8 |
+| TikTok | 20 |
+| Bluesky | 39 |
+| Mastodon | 40 |
+| **Jumlah** | **110** (102 Similar, 8 Sesuai Kata Kunci) |
+
+Pemeriksaan kebenaran data hasil itu:
+
+- **X:** nama pengguna 8 dari 8 cocok dengan oEmbed resmi X.
+- **TikTok:** 20 dari 20 video dikenali oEmbed resmi TikTok. Jawabannya tidak memuat nama pengguna, jadi namanya tidak dapat dicocokkan dengan cara ini.
+- **Threads:** 3 dari 3 tautan terbuka, dan gambarnya memang kucing.
+
+Percobaan lain dengan sumber gratis:
 
 | Pencarian | Waktu | Hasil |
 | --- | --- | --- |
-| Foto kucing, tanpa kata kunci, Bantuan AI | 10,3 detik | AI (OVHcloud) memilih "kucing tabby / tabby cat"; Bluesky 39, Mastodon 40; 76 Similar, 3 Sesuai Kata Kunci |
-| Foto kucing + "kucing" | 5,7 detik | Bluesky 40, Mastodon 33; 45 Similar, 28 Sesuai Kata Kunci |
-| "kartu kucing" tanpa gambar | 3,6 detik | Bluesky 6, Mastodon 33 (diperluas ke "kartu, kucing") |
+| "kucing" di Threads | 40 detik | 7 postingan bergambar |
+| "kartu kucing" di TikTok | 26 detik | 20 video |
+| Foto kucing + "kucing", hanya Bluesky dan Mastodon | 5,7 detik | 73 |
+| "kartu kucing" tanpa gambar, hanya Bluesky dan Mastodon | 3,6 detik | 39, sebagian tidak relevan karena tidak ada gambar pembanding |
 
-- Impor satu postingan Bluesky dan satu postingan Mastodon dari tautannya berhasil, lalu ditemukan lagi sebagai Exact Match.
-- Pencarian kata kunci tanpa gambar tidak dapat menyaring tema. Untuk "kartu kucing" sebagian hasilnya tidak relevan.
-- Opsi berbayar Monid dicoba sebelumnya: foto kucing + "kucing" menghasilkan 65 postingan (Threads 15, X 20, TikTok 30) dalam 28 detik, sekitar US$0,0046.
+Impor satu postingan Bluesky dan satu postingan Mastodon dari tautannya berhasil, lalu ditemukan lagi sebagai Exact Match.
 
 ## Ambang kemiripan
 

@@ -4,9 +4,10 @@ https://docs.x.com/x-api/posts/get-post-by-id
 """
 
 import re
+from collections.abc import Callable
 from datetime import UTC, datetime
 
-from .base import LiveCall, PlatformAdapter, PostRef, RemoteImage
+from .base import LiveCall, LivePost, PlatformAdapter, PostRef, RemoteImage
 
 
 class XAdapter(PlatformAdapter):
@@ -51,16 +52,7 @@ class XAdapter(PlatformAdapter):
         urls = [item.get("url") or item.get("preview_image_url") for item in media]
         return [RemoteImage(url, caption) for url in urls if url]
 
-    def live_call(self, keywords: str) -> LiveCall:
-        body = {"query": keywords, "queryType": "Photos", "pages": 1, "max_cost_usd": 0.003}
-        return LiveCall("anyapi", "/twitter.search", body=body)
-
-    def _live_post(self, item: dict):
-        images = [
-            # A smaller rendition; the original can be many megabytes.
-            f"{media['url']}?name=small" if "?" not in media["url"] else media["url"]
-            for media in item.get("media") or []
-            if media.get("url")
-        ]
-        posted_at = datetime.fromtimestamp(item["createdUtc"], UTC)
-        return item["url"], images, item.get("text"), posted_at
+    def search_through(self, run: Callable[[LiveCall], dict], keywords: str) -> list[LivePost]:
+        body = {"query": keywords, "limit": 10}  # 10 is the provider's maximum.
+        answer = run(LiveCall("sft", "/free/x/search", body=body))
+        return self._read_posts(answer.get("posts"), self._provider_post)

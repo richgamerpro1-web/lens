@@ -9,6 +9,7 @@ import json
 import logging
 import sqlite3
 import threading
+import time
 import uuid
 from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
@@ -38,6 +39,7 @@ log = logging.getLogger("social_lens")
 MAX_SIMILAR_RESULTS = 200
 MAX_LIVE_POSTS = 40  # Per platform.
 FEW_LIVE_POSTS = 5  # With fewer, the words of a phrase are also searched one by one.
+PROVIDER_SECONDS = 40  # After this, a provider that found nothing is not asked again.
 MAX_LIVE_IMAGES = 4  # Per post; carousels can have dozens.
 MAX_LIVE_IMAGE_BYTES = 5 * 1024 * 1024
 UNSAVED_SEARCH_LIFETIME = timedelta(hours=1)
@@ -112,7 +114,7 @@ def _csv_cell(value: object) -> object:
 
 
 def _find_posts(
-    find: Callable[[str], list[LivePost]], phrases: list[str], enough: int
+    find: Callable[[str], list[LivePost]], phrases: list[str]
 ) -> tuple[list[LivePost], str | None]:
     """Search each phrase and, if that yields too little, its single words.
 
@@ -120,14 +122,37 @@ def _find_posts(
     do no harm: the comparison with the image sorts them to the end.
     """
     posts = {post.ref.key: post for phrase in phrases for post in find(phrase)}
-    words = [word for word in phrases[0].split() if len(word) > 2][:2]
-    if len(posts) >= enough or len(words) < 2:
+    words = _words(phrases[0])
+    if len(posts) >= FEW_LIVE_POSTS or not words:
         return list(posts.values()), None
     before = len(posts)
     for word in words:
         for post in find(word):
             posts.setdefault(post.ref.key, post)
     return list(posts.values()), ", ".join(words) if len(posts) > before else None
+
+
+def _find_first(
+    find: Callable[[str], list[LivePost]], phrases: list[str]
+) -> tuple[list[LivePost], str | None]:
+    """Try the phrases and then the words of the first one, until something is found.
+
+    For providers that are slow and have a small free quota.
+    """
+    started = time.monotonic()
+    words = _words(phrases[0])
+    for phrase in [*phrases, *words]:
+        if posts := find(phrase):
+            return posts, None if phrase in phrases else phrase
+        if time.monotonic() - started > PROVIDER_SECONDS:
+            break
+    return [], None
+
+
+def _words(phrase: str) -> list[str]:
+    """The words worth searching one by one; none if that would only repeat the phrase."""
+    words = [word for word in phrase.split() if len(word) > 2][:2]
+    return words if len(words) > 1 else []
 
 
 class SocialLens:
@@ -390,7 +415,7 @@ class SocialLens:
 
     @property
     def live_platforms(self) -> list[str]:
-        """Platforms that can be searched by keyword: for free, or through the paid provider."""
+        """Platforms that can be searched by keyword: through their own API or a free provider."""
         return [
             name
             for name, adapter in self.platforms.adapters.items()
@@ -402,8 +427,6 @@ class SocialLens:
     ) -> tuple[list[LiveResult], list[s.LiveStatus]]:
         """Search all platforms at once. A platform that fails is reported; the others count."""
         adapters = list(self.platforms.adapters.values())
-        needs_payment = self.live and not all(a.search_available for a in adapters)
-        may_pay = needs_payment and self._reserve_live_search()
 
         def one_platform(adapter) -> tuple[list[LiveResult], s.LiveStatus]:
             status = s.LiveStatus(
@@ -416,17 +439,11 @@ class SocialLens:
                 return [], status
             try:
                 if adapter.search_available:
-                    posts, status.broadened_to = _find_posts(
-                        adapter.search, phrases, FEW_LIVE_POSTS
-                    )
-                elif may_pay:
-                    # Every extra answer costs money, so other words only follow on nothing.
-                    posts, status.broadened_to = _find_posts(
-                        partial(self.live.find, adapter), phrases[:1], 1
-                    )
+                    posts, status.broadened_to = _find_posts(adapter.search, phrases)
                 else:
-                    status.error = "Batas pencarian berbayar hari ini tercapai."
-                    return [], status
+                    posts, status.broadened_to = _find_first(
+                        partial(self.live.find, adapter), phrases
+                    )
             except ApiError as error:
                 status.error = error.message
                 return [], status
@@ -444,16 +461,6 @@ class SocialLens:
         with ThreadPoolExecutor(len(adapters)) as pool:
             outcomes = list(pool.map(one_platform, adapters))
         return [r for results, _ in outcomes for r in results], [status for _, status in outcomes]
-
-    def _reserve_live_search(self) -> bool:
-        """Count a live search against today's limit, which protects the paid balance."""
-        with self.db.transaction() as tx:
-            row = tx.execute(
-                "INSERT INTO live_usage VALUES (?, 1)"
-                " ON CONFLICT (day) DO UPDATE SET searches = searches + 1 RETURNING searches",
-                (_now()[:10],),
-            ).fetchone()
-        return row["searches"] <= self.settings.live_daily_limit
 
     def _download_post(self, post: LivePost) -> list[bytes]:
         adapter = self.platforms.adapters[post.ref.platform]
@@ -766,12 +773,12 @@ class SocialLens:
             ).replace("  ", " ")
         if self.live:
             return (
-                f"Postingan publik {name} dicari dengan kata kunci lewat Monid, penyedia data "
-                f"pihak ketiga yang berbayar. {compared}"
+                f"Postingan publik {name} dicari gratis dengan kata kunci lewat penyedia data pihak "
+                f"ketiga (Monid), bukan API resminya. {compared}"
             )
         return (
-            f"Pencarian otomatis belum tersedia. {adapter.search_note} {reverse} "
-            "Hasil berasal dari gambar yang ditambahkan ke koleksi."
+            f"Pencarian otomatis belum aktif di server ini. {adapter.search_note} Isi "
+            f"MONID_API_KEY di server untuk mencari {name} gratis lewat pihak ketiga. {reverse}"
         )
 
     def platform_statuses(self) -> list[s.PlatformStatus]:
