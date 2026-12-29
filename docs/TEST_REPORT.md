@@ -46,9 +46,14 @@ Pencarian di koleksi sekitar 0,1 detik. Unggahan 12 MB ditolak dengan 413. Memor
 
 ## Emulator Android 9 (480×800)
 
-Dengan APK sebelum pencarian langsung ditambahkan: buka aplikasi, sambung ke server dengan kunci, pesan kesalahan koneksi, pemilih gambar sistem, pratinjau, dialog izin, dan pencarian koleksi (Exact Match 100%, gambar kecil termuat) semuanya berfungsi.
+APK terbaru dengan server sungguhan dan sumber gratis saja:
 
-APK terbaru sudah terpasang dan terbuka di emulator. Pencarian langsung dan Bantuan AI di emulator **belum** selesai diuji; keduanya baru dibuktikan lewat server sungguhan dan tes otomatis.
+- Sambung ke server dengan kunci, pilih foto kucing lewat pemilih gambar sistem, dialog izin, lalu **Pakai AI**: AI memilih "kucing tabby / tabby cat" dan 79 hasil muncul (Bluesky 39, Mastodon 40) dengan gambar, nama pengguna, dan waktu posting.
+- Simpan ke favorit, layar Favorit, dan layar Riwayat berfungsi. Tidak ada crash tercatat.
+
+Dengan APK yang lebih lama: pesan kesalahan koneksi dan Exact Match 100% terhadap koleksi.
+
+Tidak dicoba di emulator: kamera, ekspor CSV, penghapusan, dan **Buka sumber** (selain kamera, semuanya diuji otomatis).
 
 ## Belum diuji
 

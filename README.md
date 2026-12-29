@@ -50,7 +50,7 @@ Di Windows PowerShell, setel kuncinya dulu dengan `$env:SOCIAL_LENS_API_KEY="...
 
 ## 2. Pasang APK
 
-1. Salin `SocialLensAI-1.0.0-debug.apk` ke ponsel (Android 8.0 atau lebih baru) dan buka. Izinkan pemasangan dari sumber ini jika diminta.
+1. Salin `SocialLensAI-1.0.0-debug.apk` (atau APK yang Anda bangun sendiri, lihat [Bangun dari source](#bangun-dari-source)) ke ponsel Android 8.0 atau lebih baru dan buka. Izinkan pemasangan dari sumber ini jika diminta.
 2. Sambungkan ponsel ke Wi-Fi yang sama dengan komputer server.
 3. Di aplikasi, buka **Pengaturan**, isi alamat komputer (misalnya `192.168.1.10:8000`) dan kunci API, lalu ketuk **Simpan dan uji koneksi**.
 
