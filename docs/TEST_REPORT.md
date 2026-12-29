@@ -7,7 +7,7 @@
 | Pengujian | Hasil |
 | --- | --- |
 | Backend, Qdrant tertanam (pytest, model CLIP asli) | 150 lulus, 0 gagal |
-| Backend, server Qdrant 1.21 | 146 lulus, 0 gagal (versi sebelum pencarian gratis Threads, X, dan TikTok) |
+| Backend, server Qdrant 1.21 | 150 lulus, 0 gagal |
 | Android, tes unit dan UI (Robolectric, layar 320×480 dp) | 38 lulus, 0 gagal |
 | Build APK debug | Berhasil |
 
@@ -62,14 +62,15 @@ Pencarian di koleksi sekitar 0,1 detik. Unggahan 12 MB ditolak dengan 413. Memor
 
 ## Emulator Android 9 (480×800)
 
-APK terbaru dengan server sungguhan dan sumber gratis saja:
+APK terbaru dengan server sungguhan:
 
-- Sambung ke server dengan kunci, pilih foto kucing lewat pemilih gambar sistem, dialog izin, lalu **Pakai AI**: AI memilih "kucing tabby / tabby cat" dan 79 hasil muncul (Bluesky 39, Mastodon 40) dengan gambar, nama pengguna, dan waktu posting.
-- Simpan ke favorit, layar Favorit, dan layar Riwayat berfungsi. Tidak ada crash tercatat.
+- Mencari "kucing" menghasilkan 106 postingan dari kelima platform: Threads 7, X 6, TikTok 20, Bluesky 40, Mastodon 33. Gambar, nama pengguna, dan waktu posting tampil.
+- Mengetuk kartu hasil Threads membuka threads.com di browser. Alamat lengkapnya diperiksa oleh tes otomatis.
+- Tidak ada crash tercatat, dan saldo Monid tidak berubah.
 
-Dengan APK yang lebih lama: pesan kesalahan koneksi dan Exact Match 100% terhadap koleksi.
+Dengan APK sebelumnya: menyambung ke server, pesan kesalahan koneksi, pemilih gambar, dialog izin, Bantuan AI, favorit, riwayat, dan Exact Match 100% terhadap koleksi.
 
-Tidak dicoba di emulator: kamera, ekspor CSV, penghapusan, dan **Buka sumber** (selain kamera, semuanya diuji otomatis).
+Tidak dicoba di emulator: kamera, ekspor CSV, dan penghapusan (dua yang terakhir diuji otomatis).
 
 ## Belum diuji
 
